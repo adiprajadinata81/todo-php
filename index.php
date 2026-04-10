@@ -1,39 +1,54 @@
-<?php include 'koneksi.php'; ?>
+<?php
+include 'koneksi.php';
+
+// Tambah data
+if (isset($_POST['tambah'])) {
+    $title = $_POST['title'];
+    mysqli_query($conn, "INSERT INTO todos (title) VALUES ('$title')");
+    header("Location: index.php");
+}
+
+// Ambil data
+$data = mysqli_query($conn, "SELECT * FROM todos ORDER BY id DESC");
+?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>To-Do List</title>
+    <title>To Do List</title>
 </head>
 <body>
 
-<h2>To-Do List</h2>
+<h2>To Do List</h2>
 
-<form action="tambah.php" method="POST">
-    <input type="text" name="task" placeholder="Masukkan tugas..." required>
-    <button type="submit">Tambah</button>
+<form method="POST">
+    <input type="text" name="title" placeholder="Masukkan kegiatan..." required>
+    <button type="submit" name="tambah">Tambah</button>
 </form>
 
-<hr>
+<br>
 
-<?php
-$result = mysqli_query($conn, "SELECT * FROM tasks");
+<table border="1" cellpadding="10">
+    <tr>
+        <th>No</th>
+        <th>Kegiatan</th>
+        <th>Status</th>
+        <th>Aksi</th>
+    </tr>
 
-while ($row = mysqli_fetch_assoc($result)) {
-    echo "<p>";
-    
-    if ($row['status'] == 1) {
-        echo "<s>" . $row['task'] . "</s>";
-    } else {
-        echo $row['task'];
-    }
+    <?php $no = 1; while($row = mysqli_fetch_assoc($data)) { ?>
+    <tr>
+        <td><?= $no++ ?></td>
+        <td><?= $row['title'] ?></td>
+        <td><?= $row['status'] ?></td>
+        <td>
+            <a href="edit.php?id=<?= $row['id'] ?>">Edit</a> |
+            <a href="hapus.php?id=<?= $row['id'] ?>" onclick="return confirm('Yakin?')">Hapus</a>
+        </td>
+    </tr>
+    <?php } ?>
 
-    echo " 
-    <a href='selesai.php?id=".$row['id']."'>✔</a>
-    <a href='hapus.php?id=".$row['id']."'>❌</a>
-    </p>";
-}
-?>
+</table>
 
 </body>
 </html>
